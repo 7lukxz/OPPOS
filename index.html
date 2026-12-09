@@ -134,7 +134,8 @@ body:has(#side:hover) #hint,body:has(#side:focus-within) #hint,body:has(#side.op
 
 <script>
 var STATUS=["Em aberto","Aguardando aprovação","Aguardando peça","Pronto para retirada","Entregue","Sem conserto"],OLDST={"Recebido":"Em aberto","Em análise":"Em aberto","Em conserto":"Em aberto"},MIG={};
-var TIPOS=["Câmera IP / HDCVI","DVR / NVR","Interfone / Videoporteiro","Central de alarme","Sensor / Cerca elétrica","Roteador / Switch / Access Point","Nobreak","Fechadura / Controle de acesso","Telefonia / PABX","Outro"];
+var TIPOS=["Celular / Smartphone","Notebook","Computador / PC","Tablet","Televisão","Impressora","Videogame / Console","Câmera / DVR / NVR","Roteador / Rede","Nobreak / Fonte","Eletrodoméstico","Áudio / Som","Outro"];
+function tiposAll(){var m={};TIPOS.concat(orders.map(function(o){return o.tipo})).forEach(function(t){if(t)m[t]=1});return Object.keys(m).sort(function(a,b){return a.localeCompare(b,"pt-BR")})}
 var DEF_TERMS="Garantia do serviço: 90 dias, restrita ao defeito reparado. A garantia não cobre mau uso, oxidação, descargas elétricas ou violação do lacre.\nEquipamentos não retirados em até 90 dias após o aviso de conclusão poderão ser descartados.\nO orçamento tem validade de 7 dias.";
 var orders=[],co={nome:"",sub:"",tel:"",end:"",cnpj:"",termos:""};
 var filt="Todos",q="",toastT;
@@ -196,7 +197,7 @@ function boot(){
 function afterAuth(u){acc={nome:u.displayName||"",email:u.email||""};uid=u.uid;DP="data/users/"+uid+"/";enter()}
 function loginScreen(){
   document.body.classList.add("locked");
-  screen('<div class="auth"><div class="logo2">'+LOGOC+'</div><h1>Fazer login</h1><p class="sub">Use a sua conta do sistema</p><label for="l_em">E-mail</label><input id="l_em" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"><label for="l_pw">Senha</label><input id="l_pw" type="password" autocomplete="current-password"><button type="button" class="lnk" id="l_forgot">Esqueci minha senha</button><label class="chk"><input type="checkbox" id="l_show"> Mostrar senha</label><label class="chk"><input type="checkbox" id="l_keep"> Manter conectado</label><p class="err" id="l_err" role="alert"></p><div class="go"><button class="btn" id="l_go">Entrar</button></div><div class="or">ou</div><button class="btn sec wide" id="l_new">Criar conta</button><p class="ver">OPPOS · versão 6</p></div>');
+  screen('<div class="auth"><div class="logo2">'+LOGOC+'</div><h1>Fazer login</h1><p class="sub">Use a sua conta do sistema</p><label for="l_em">E-mail</label><input id="l_em" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"><label for="l_pw">Senha</label><input id="l_pw" type="password" autocomplete="current-password"><button type="button" class="lnk" id="l_forgot">Esqueci minha senha</button><label class="chk"><input type="checkbox" id="l_show"> Mostrar senha</label><label class="chk"><input type="checkbox" id="l_keep"> Manter conectado</label><p class="err" id="l_err" role="alert"></p><div class="go"><button class="btn" id="l_go">Entrar</button></div><div class="or">ou</div><button class="btn sec wide" id="l_new">Criar conta</button><p class="ver">OPPOS · versão 8</p></div>');
   $("l_show").onchange=function(){$("l_pw").type=this.checked?"text":"password"};
   $("l_go").onclick=doLogin;$("l_pw").onkeydown=function(e){if(e.key==="Enter")doLogin()};
   $("l_new").onclick=signupScreen;$("l_em").focus();
@@ -275,7 +276,7 @@ function vList(){
   var cnt={Todos:orders.length};STATUS.forEach(function(s){cnt[s]=orders.filter(function(o){return o.status===s}).length});
   var h=(oldDb?'<div class="empty" style="margin-bottom:14px">Encontrei os dados da versão anterior do sistema. <button class="btn" id="imp3">Mover para a minha conta</button></div>':"")+(legacy.length?'<div class="empty" style="margin-bottom:14px">Há '+legacy.length+' ordem(ns) salva(s) só neste navegador. <button class="btn" id="imp2">Importar para o banco de dados</button></div>':"")+'<h2>Ordens de serviço</h2><div class="chips">';
   ["Todos"].concat(STATUS).forEach(function(s){h+='<button class="chip'+(filt===s?" on":"")+'" data-f="'+esc(s)+'">'+esc(s)+'<b>'+cnt[s]+'</b></button>'});
-  h+='</div><div class="row" style="margin-bottom:10px;align-items:flex-end"><div style="flex:1;min-width:150px"><label for="fs">Filtrar por estado</label><select id="fs">'+["Todos"].concat(STATUS).map(function(s){return '<option value="'+esc(s)+'"'+(filt===s?" selected":"")+'>'+esc(s)+' ('+cnt[s]+')</option>'}).join("")+'</select></div><div style="flex:1;min-width:150px"><label for="ft">Tipo de aparelho</label><select id="ft">'+["Todos"].concat(TIPOS).map(function(t){return '<option'+(ftipo===t?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select></div><div style="flex:1;min-width:150px"><label for="fo">Ordenar por</label><select id="fo"><option value="recentes"'+(sortm==="recentes"?" selected":"")+'>Mais recentes</option><option value="antigas"'+(sortm==="antigas"?" selected":"")+'>Mais antigas</option><option value="prazo"'+(sortm==="prazo"?" selected":"")+'>Previsão de entrega</option></select></div></div><div class="row" style="margin-bottom:14px"><input id="busca" placeholder="Buscar por cliente, modelo, nº de série ou nº da OS" value="'+esc(q)+'" style="flex:1;min-width:220px"><button class="btn" id="novo">Nova OS</button></div><div id="lista"></div>';
+  h+='</div><div class="row" style="margin-bottom:10px;align-items:flex-end"><div style="flex:1;min-width:150px"><label for="fs">Filtrar por estado</label><select id="fs">'+["Todos"].concat(STATUS).map(function(s){return '<option value="'+esc(s)+'"'+(filt===s?" selected":"")+'>'+esc(s)+' ('+cnt[s]+')</option>'}).join("")+'</select></div><div style="flex:1;min-width:150px"><label for="ft">Tipo de aparelho</label><select id="ft">'+["Todos"].concat(tiposAll()).map(function(t){return '<option'+(ftipo===t?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select></div><div style="flex:1;min-width:150px"><label for="fo">Ordenar por</label><select id="fo"><option value="recentes"'+(sortm==="recentes"?" selected":"")+'>Mais recentes</option><option value="antigas"'+(sortm==="antigas"?" selected":"")+'>Mais antigas</option><option value="prazo"'+(sortm==="prazo"?" selected":"")+'>Previsão de entrega</option></select></div></div><div class="row" style="margin-bottom:14px"><input id="busca" placeholder="Buscar por cliente, modelo, nº de série ou nº da OS" value="'+esc(q)+'" style="flex:1;min-width:220px"><button class="btn" id="novo">Nova OS</button></div><div id="lista"></div>';
   $("app").innerHTML=h;
   document.querySelectorAll(".chip").forEach(function(c){c.onclick=function(){filt=c.dataset.f;vList()}});
   $("novo").onclick=function(){go("form")};if($("imp2"))$("imp2").onclick=importLegacy;if($("imp3"))$("imp3").onclick=importOld;
@@ -302,11 +303,26 @@ function f(id,l,v,type,ph){return '<div><label for="'+id+'">'+l+'</label><input 
 function calc(L){var p=0,s=0;(L||[]).forEach(function(i){var v=(+i.qtd||0)*(+i.preco||0);if(i.t==="s")s+=v;else p+=v});return{p:p,s:s}}
 function n2(v){return (+v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function brl(v){return "R$ "+n2(v)}
+async function autoCliente(r){
+  var n=(r.cliente||"").trim();if(!n)return false;
+  var k=n.toLowerCase(),c=clientes.find(function(x){return (x.nome||"").trim().toLowerCase()===k}),f={tel:r.tel||"",doc:r.doc||"",email:r.email||"",end:r.cend||""};
+  try{
+    if(!c){
+      c=Object.assign({id:"c"+Date.now(),_k:"clientes",nome:n,criado:new Date().toISOString()},f);
+      await db.doc(P("clientes",c.id)).set(c);
+      if(!clientes.some(function(x){return x.id===c.id}))clientes.push(c);
+      return true;
+    }
+    var ch=false;Object.keys(f).forEach(function(q){if(f[q]&&!c[q]){c[q]=f[q];ch=true}});
+    if(ch)await db.doc(P("clientes",c.id)).set(c);
+  }catch(e){}
+  return false;
+}
 function vForm(id){
-  var o=id?find(id):null,d=o||{data:today(),status:"Em aberto",tipo:TIPOS[0],gar:"3 meses"},L=cl(d.itens||[]);
+  var o=id?find(id):null,d=o||{data:today(),status:"Em aberto",tipo:"",gar:"3 meses"},L=cl(d.itens||[]);
   var h='<h2>'+(o?"Editar OS #"+pad(o.num):"Nova ordem de serviço")+'</h2>';
   h+='<fieldset><legend>Cliente</legend><div class="grid"><div><label for="cliente">Nome *</label><input id="cliente" list="cl-list" autocomplete="off" value="'+esc(d.cliente)+'" placeholder="Digite ou escolha um cliente cadastrado"><datalist id="cl-list">'+clientes.map(function(c){return '<option value="'+esc(c.nome)+'">'}).join("")+'</datalist></div>'+f("tel","WhatsApp / telefone *",d.tel,"tel","(11) 99999-9999")+f("doc","CPF / CNPJ",d.doc)+f("email","E-mail",d.email,"email")+f("cend","Endereço",d.cend)+'<div class="full"><label style="font-weight:500"><input type="checkbox" id="lgpd" style="width:auto;margin-right:8px"'+(d.lgpd?" checked":"")+'>O cliente autorizou o uso dos seus dados apenas para este atendimento (LGPD). *</label></div></div></fieldset>';
-  h+='<fieldset><legend>Aparelho</legend><div class="grid"><div><label for="tipo">Tipo *</label><select id="tipo">'+TIPOS.map(function(t){return '<option'+(t===d.tipo?" selected":"")+'>'+t+'</option>'}).join("")+'</select></div>'+f("modelo","Modelo",d.modelo,"text","Ex.: MHDX 1308")+f("serie","Nº de série",d.serie)+f("acess","Acessórios entregues",d.acess,"text","Fonte, cabo, controle…")+'<div class="full"><label for="defeito">Problema relatado pelo cliente *</label><textarea id="defeito" rows="3">'+esc(d.defeito)+'</textarea></div><div class="full"><label for="estado">Estado físico na entrada</label><textarea id="estado" rows="2" placeholder="Riscos, trincas, lacre violado…">'+esc(d.estado)+'</textarea></div></div></fieldset>';
+  h+='<fieldset><legend>Aparelho</legend><div class="grid"><div><label for="tipo">Tipo de aparelho *</label><input id="tipo" list="tp-list" autocomplete="off" value="'+esc(d.tipo)+'" placeholder="Ex.: Celular, Notebook, TV…"><datalist id="tp-list">'+tiposAll().map(function(t){return '<option value="'+esc(t)+'">'}).join("")+'</datalist></div>'+f("modelo","Modelo",d.modelo,"text","Ex.: iPhone 12, Dell Inspiron…")+f("serie","Nº de série / IMEI",d.serie)+f("acess","Acessórios entregues",d.acess,"text","Carregador, cabo, capa…")+'<div class="full"><label for="defeito">Problema relatado pelo cliente *</label><textarea id="defeito" rows="3">'+esc(d.defeito)+'</textarea></div><div class="full"><label for="estado">Estado físico na entrada</label><textarea id="estado" rows="2" placeholder="Riscos, trincas, lacre violado…">'+esc(d.estado)+'</textarea></div></div></fieldset>';
   h+='<fieldset><legend>Serviço</legend><div class="grid">'+f("data","Data de entrada",d.data,"date")+f("prazo","Data prevista",d.prazo,"date")+f("dconc","Data de conclusão",d.dconc,"date")+'<div><label for="status">Status</label><select id="status">'+STATUS.map(function(s){return '<option'+(s===d.status?" selected":"")+'>'+s+'</option>'}).join("")+'</select></div><div><label for="tec">Técnico responsável</label><select id="tec"><option value="">Selecione</option>'+techOpts(d.tec)+'</select></div><div><label for="gar">Garantia do serviço</label><select id="gar">'+["3 meses","6 meses","Não"].map(function(x){return '<option'+(d.gar===x||(!d.gar&&x==="3 meses")?" selected":"")+'>'+x+'</option>'}).join("")+'</select></div><div class="full"><label for="laudo">Observações do serviço / laudo técnico</label><textarea id="laudo" rows="3">'+esc(d.laudo)+'</textarea></div></div></fieldset>';
   h+='<fieldset><legend>Peças e serviços</legend><div id="itens"></div><div class="row" style="margin-top:10px"><select id="addp" style="flex:1;min-width:190px"><option value="">+ Peça cadastrada</option>'+pecas.slice().sort(cmp).map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.nome)+' — '+brl(p.preco)+'</option>'}).join("")+'</select><select id="adds" style="flex:1;min-width:190px"><option value="">+ Serviço cadastrado</option>'+servicos.slice().sort(cmp).map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.nome)+' — '+brl(p.preco)+'</option>'}).join("")+'</select></div><div class="row" style="margin-top:8px"><button class="btn sec" id="avp">+ Peça avulsa</button><button class="btn sec" id="avs">+ Serviço avulso</button></div><p id="tots" style="margin:12px 0 0"></p></fieldset>';
   h+='<div class="row"><button class="btn" id="salvar">Salvar ordem</button><button class="btn sec" id="canc">Cancelar</button></div>';
@@ -335,7 +351,7 @@ function vForm(id){
   $("cliente").addEventListener("input",function(){var v=this.value.trim().toLowerCase(),c=clientes.find(function(x){return x.nome.toLowerCase()===v});if(c){if(c.tel)$("tel").value=c.tel;if(c.doc)$("doc").value=c.doc;if(c.email)$("email").value=c.email;if(c.end)$("cend").value=c.end}});
   $("salvar").onclick=async function(){
     var g=function(k){return $(k).value.trim()};
-    if(!g("cliente")||!g("tel")||!g("defeito")){toast("Preencha nome, telefone e problema relatado");return}
+    if(!g("cliente")||!g("tel")||!g("tipo")||!g("defeito")){toast("Preencha nome, telefone, tipo de aparelho e problema relatado");return}
     if(!$("lgpd").checked){toast("Confirme a autorização do cliente para uso dos dados (LGPD)");return}
     var r=o||{id:"o"+Date.now(),num:orders.reduce(function(m,x){return Math.max(m,x.num)},0)+1};
     ["cliente","tel","doc","email","cend","tipo","modelo","serie","acess","defeito","estado","data","prazo","dconc","status","tec","gar","laudo"].forEach(function(k){r[k]=g(k)});
@@ -345,7 +361,7 @@ function vForm(id){
     if(!o){r.criado=new Date().toISOString();r.hist=[{em:r.criado,status:r.status}]}
     else if(o.hist&&o.hist.length&&o.hist[o.hist.length-1].status!==r.status)r.hist=o.hist.concat({em:new Date().toISOString(),status:r.status});
     $("salvar").disabled=true;
-    if(await saveOrder(r)){toast("Ordem #"+pad(r.num)+" salva");go("view",r.id)}else $("salvar").disabled=false;
+    if(await saveOrder(r)){var novo=await autoCliente(r);toast("Ordem #"+pad(r.num)+" salva"+(novo?" · cliente cadastrado":""));go("view",r.id)}else $("salvar").disabled=false;
   };
 }
 
@@ -539,7 +555,7 @@ async function ensureShare(o){
 }
 function vCompany(){coForm(false)}
 function coForm(first){
-  $("app").innerHTML='<h2>'+(first?"Cadastro da sua assistência":"Dados da empresa")+'</h2><p style="color:var(--mut)">'+(first?"Bem-vindo! Preencha os dados da sua empresa. Eles aparecem no sistema e em toda ordem impressa, e você pode mudar depois.":"Estes dados aparecem no sistema e em toda ordem impressa.")+'</p><fieldset><legend>Empresa</legend><div class="grid">'+f("c_nome","Nome da empresa *",co.nome)+f("c_sub","Texto abaixo do nome",co.sub,"text","Ex.: Assistência técnica autorizada Intelbras")+f("c_cnpj","CNPJ",co.cnpj)+f("c_tel","Telefone / WhatsApp",co.tel)+f("c_end","Endereço",co.end)+'</div></fieldset><button class="btn" id="c_sv">'+(first?"Começar a usar":"Salvar dados")+'</button>';
+  $("app").innerHTML='<h2>'+(first?"Cadastro da sua assistência":"Dados da empresa")+'</h2><p style="color:var(--mut)">'+(first?"Bem-vindo! Preencha os dados da sua empresa. Eles aparecem no sistema e em toda ordem impressa, e você pode mudar depois.":"Estes dados aparecem no sistema e em toda ordem impressa.")+'</p><fieldset><legend>Empresa</legend><div class="grid">'+f("c_nome","Nome da empresa *",co.nome)+f("c_sub","Texto abaixo do nome",co.sub,"text","Ex.: Assistência técnica de celulares e notebooks")+f("c_cnpj","CNPJ",co.cnpj)+f("c_tel","Telefone / WhatsApp",co.tel)+f("c_end","Endereço",co.end)+'</div></fieldset><button class="btn" id="c_sv">'+(first?"Começar a usar":"Salvar dados")+'</button>';
   $("c_sv").onclick=async function(){
     var n=$("c_nome").value.trim();if(!n)return toast("Informe o nome da empresa");
     var c={_k:"config",nome:n,sub:$("c_sub").value.trim(),cnpj:$("c_cnpj").value.trim(),tel:$("c_tel").value.trim(),end:$("c_end").value.trim()};
