@@ -65,6 +65,11 @@ legend{font:700 18px "Barlow Condensed",Barlow,sans-serif;padding:0 6px;color:va
 .auth .logo2{display:flex;justify-content:center;color:var(--ink);margin-bottom:8px}
 .auth .logo2 svg{height:62px;width:auto;max-width:100%}
 .brand svg{height:38px;width:auto;display:block}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:16px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 16px;font:600 16px Barlow,sans-serif;color:var(--mut);cursor:pointer;border-radius:8px 8px 0 0}
+.tab:hover{color:var(--ink);background:var(--gl)}
+.tab.on{color:var(--gd);border-bottom-color:var(--g)}
+.tab b{background:var(--gl);color:var(--gd);border-radius:99px;padding:1px 8px;font-size:13px;margin-left:4px}
 @media (max-width:560px){.brand svg{height:30px}header{padding:10px 12px;gap:8px;flex-wrap:nowrap}#who{max-width:130px;padding:9px 10px}#menubtn{padding:9px 10px;white-space:nowrap}}
 .auth h1{font:600 26px Barlow,sans-serif;margin:10px 0 2px;text-align:center}
 .auth .sub{text-align:center;color:var(--mut);margin:0 0 22px}
@@ -197,7 +202,7 @@ function boot(){
 function afterAuth(u){acc={nome:u.displayName||"",email:u.email||""};uid=u.uid;DP="data/users/"+uid+"/";enter()}
 function loginScreen(){
   document.body.classList.add("locked");
-  screen('<div class="auth"><div class="logo2">'+LOGOC+'</div><h1>Fazer login</h1><p class="sub">Use a sua conta do sistema</p><label for="l_em">E-mail</label><input id="l_em" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"><label for="l_pw">Senha</label><input id="l_pw" type="password" autocomplete="current-password"><button type="button" class="lnk" id="l_forgot">Esqueci minha senha</button><label class="chk"><input type="checkbox" id="l_show"> Mostrar senha</label><label class="chk"><input type="checkbox" id="l_keep"> Manter conectado</label><p class="err" id="l_err" role="alert"></p><div class="go"><button class="btn" id="l_go">Entrar</button></div><div class="or">ou</div><button class="btn sec wide" id="l_new">Criar conta</button><p class="ver">OPPOS · versão 9</p></div>');
+  screen('<div class="auth"><div class="logo2">'+LOGOC+'</div><h1>Fazer login</h1><p class="sub">Use a sua conta do sistema</p><label for="l_em">E-mail</label><input id="l_em" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"><label for="l_pw">Senha</label><input id="l_pw" type="password" autocomplete="current-password"><button type="button" class="lnk" id="l_forgot">Esqueci minha senha</button><label class="chk"><input type="checkbox" id="l_show"> Mostrar senha</label><label class="chk"><input type="checkbox" id="l_keep"> Manter conectado</label><p class="err" id="l_err" role="alert"></p><div class="go"><button class="btn" id="l_go">Entrar</button></div><div class="or">ou</div><button class="btn sec wide" id="l_new">Criar conta</button><p class="ver">OPPOS · versão 10</p></div>');
   $("l_show").onchange=function(){$("l_pw").type=this.checked?"text":"password"};
   $("l_go").onclick=doLogin;$("l_pw").onkeydown=function(e){if(e.key==="Enter")doLogin()};
   $("l_new").onclick=signupScreen;$("l_em").focus();
@@ -468,7 +473,7 @@ function waUrl(o){var dg=o.tel.replace(/\D/g,"");if(dg.length<=11)dg="55"+dg;ret
 var clientes=[],tecnicos=[],eC=null,eT=null;
 function techOpts(cur){var n=tecnicos.map(function(t){return t.nome});if(cur&&n.indexOf(cur)<0)n.push(cur);return n.map(function(x){return '<option'+(x===cur?" selected":"")+'>'+esc(x)+'</option>'}).join("")}
 function cmp(a,b){return a.nome.localeCompare(b.nome,"pt-BR")}
-var pecas=[],servicos=[],EDIT={};
+var pecas=[],servicos=[],EDIT={},CADTAB="clientes";
 var CAD={
   clientes:{tit:"Clientes",f:[["nome","Nome *"],["tel","WhatsApp / telefone","tel"],["doc","CPF / CNPJ"],["end","Endereço"],["email","E-mail","email"]],sub:function(x){return [x.tel,x.doc].filter(Boolean).join(" · ")}},
   tecnicos:{tit:"Técnicos",f:[["nome","Nome *"]],sub:function(){return ""}},
@@ -477,12 +482,13 @@ var CAD={
 };
 function LISTS(c){return c==="clientes"?clientes:c==="tecnicos"?tecnicos:c==="pecas"?pecas:servicos}
 function vCad(){
-  var h='<h2>Cadastros</h2>';
-  Object.keys(CAD).forEach(function(col){
+  var h='<h2>Cadastros</h2><div class="tabs" role="tablist">'+Object.keys(CAD).map(function(k){return '<button class="tab'+(k===CADTAB?" on":"")+'" role="tab" aria-selected="'+(k===CADTAB)+'" data-tab="'+k+'">'+CAD[k].tit+' <b>'+LISTS(k).length+'</b></button>'}).join("")+'</div>';
+  [CADTAB].forEach(function(col){
     var cfg=CAD[col],cur=EDIT[col]?LISTS(col).find(function(x){return x.id===EDIT[col]}):null;
     h+='<fieldset><legend>'+cfg.tit+'</legend><div class="grid">'+cfg.f.map(function(fl){return f(col+"_"+fl[0],fl[1],cur?cur[fl[0]]:"",fl[2]||"text")}).join("")+'</div><p class="row"><button class="btn" data-sv="'+col+'">'+(cur?"Salvar alterações":"Cadastrar")+'</button>'+(cur?'<button class="btn sec" data-cn="'+col+'">Cancelar</button>':"")+'</p><div>'+(LISTS(col).slice().sort(cmp).map(function(x){return '<div class="crow"><div><b>'+esc(x.nome)+'</b><br><span style="color:var(--mut);font-size:14px">'+esc(cfg.sub(x))+'</span></div><div class="row"><button class="btn sec" data-e="'+col+'|'+x.id+'">Editar</button><button class="btn del" data-d="'+col+'|'+x.id+'">Excluir</button></div></div>'}).join("")||'<p style="color:var(--mut)">Nenhum cadastro ainda.</p>')+'</div></fieldset>';
   });
   $("app").innerHTML=h;
+  document.querySelectorAll("[data-tab]").forEach(function(b){b.onclick=function(){CADTAB=b.dataset.tab;vCad()}});
   document.querySelectorAll("[data-sv]").forEach(function(b){b.onclick=function(){saveCad(b.dataset.sv)}});
   document.querySelectorAll("[data-cn]").forEach(function(b){b.onclick=function(){EDIT[b.dataset.cn]=null;vCad()}});
   document.querySelectorAll("[data-e]").forEach(function(b){b.onclick=function(){var p=b.dataset.e.split("|");EDIT[p[0]]=p[1];vCad();window.scrollTo(0,0)}});
