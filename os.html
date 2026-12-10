@@ -112,10 +112,19 @@ body:has(#side:hover) #hint,body:has(#side:focus-within) #hint,body:has(#side.op
 .bar{max-width:800px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:var(--mut);font-size:14px}
 .msg{max-width:480px;margin:60px auto;text-align:center;color:var(--mut)}
 @media print{.bar{display:none}}
+/* brutalista */
+:root:root:root{--bg:#dedcd5;--paper:#fff;--ink:#000;--mut:#3b3b38;--line:#000;--g:#0a8a3c;--gd:#000;color-scheme:light}
+body{font-family:Archivo,Arial,sans-serif;background-color:var(--bg);background-image:linear-gradient(#0000000f 1px,transparent 1px),linear-gradient(90deg,#0000000f 1px,transparent 1px);background-size:32px 32px}
+.bx{white-space:pre-line}
+.sheet{border:3px solid #000;border-radius:0;box-shadow:10px 10px 0 #000}
+button{background:var(--g);color:#000;border:3px solid #000;border-radius:0;font:900 15px Archivo,Arial,sans-serif;box-shadow:4px 4px 0 #000}
+button:hover{background:#ffe500}
+@media print{.sheet{box-shadow:none;border:0}body{background:#fff}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
 </head>
 <body style="padding:16px">
 <div id="root"></div>
@@ -141,7 +150,7 @@ function sheet(o){
   if(sv.length)h+='<div class="lb">Serviços</div><div class="sc"><table class="it"><tr><th>Descrição</th><th class="r">Quantidade</th><th class="r">Preço un</th><th class="r">Valor total</th></tr>'+sv.map(function(i){return '<tr>'+td(i.desc)+td(i.qtd,"r")+td(n2(i.preco),"r")+td(n2(i.qtd*i.preco),"r")+'</tr>'}).join("")+'</table></div>';
   h+='<div class="tot"><div><span>Total serviços</span><b>'+n2(t.s)+'</b></div><div><span>Total peças</span><b>'+n2(t.p)+'</b></div><div><span>Total da ordem de serviço</span><b>'+n2(t.p+t.s)+'</b></div></div>';
   h+='<div class="lb">Garantia</div>'+b(o.gar||"3 meses");
-  var rec=[o.acess?"Acessórios: "+o.acess:"",o.estado?"Estado na entrada: "+o.estado:""].filter(Boolean).join(" · ");
+  var rec=(co.obs&&String(co.obs).trim())||"PASSADOS 90 DIAS DA DATA FIXADA PARA RETIRADA DO PRODUTO, E O MESMO NÃO TENHA SIDO RETIRADO, AUTORIZO PREVIAMENTE E EXPRESSAMENTE A DOAÇÃO DO PRODUTO PARA UMA ENTIDADE DE CARIDADE.\nESTOU CIENTE E DE ACORDO QUE É DE MINHA INTEIRA RESPONSABILIDADE A EXECUÇÃO PRÉVIA DE CÓPIAS DE SEGURANÇA DE QUAISQUER PROGRAMAS OU DADOS NECESSÁRIOS PARA A REINSTALAÇÃO DO SOFTWARE E ARQUIVOS DO DISCO RÍGIDO OU OUTRAS MÍDIAS E QUE A ASSISTÊNCIA TÉCNICA NÃO FAZ CÓPIA, NEM BACKUP DE QUALQUER ARQUIVO OU SISTEMA OPERACIONAL.\nAPÓS SER FEITO E ENVIADO LAUDO E ORÇAMENTO O MESMO TERÁ VALIDADE DE 10 DIAS";
   h+='<div class="lb">Observações do recebimento</div>'+b(rec)+'<div class="lb">Observações do serviço</div>'+b(o.laudo)+'<div class="lb">Informações do técnico</div>'+b(o.tec?"Técnico: "+o.tec:"");
   var hs=(o.hist||[]);
   if(hs.length)h+='<div class="lb">Andamento</div><div class="bx">'+hs.map(function(x){var d=new Date(x.em);return esc((isNaN(d)?"":d.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})+" — ")+x.status)}).join("<br>")+'</div>';
