@@ -278,7 +278,7 @@ function boot(){
 function afterAuth(u){acc={nome:u.displayName||"",email:u.email||""};uid=u.uid;DP="data/users/"+uid+"/";enter()}
 function loginScreen(){
   document.body.classList.add("locked");
-  screen('<div class="auth"><div class="logo2">'+LOGOC+'</div><h1>Fazer login</h1><p class="sub">Use a sua conta do sistema</p><label for="l_em">E-mail</label><input id="l_em" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"><label for="l_pw">Senha</label><input id="l_pw" type="password" autocomplete="current-password"><button type="button" class="lnk" id="l_forgot">Esqueci minha senha</button><label class="chk"><input type="checkbox" id="l_show"> Mostrar senha</label><label class="chk"><input type="checkbox" id="l_keep"> Manter conectado</label><p class="err" id="l_err" role="alert"></p><div class="go"><button class="btn" id="l_go">Entrar</button></div><div class="or">ou</div><button class="btn sec wide" id="l_new">Criar conta</button><p class="ver">OPPOS · versão 12</p></div>');
+  screen('<div class="auth"><div class="logo2">'+LOGOC+'</div><h1>Fazer login</h1><p class="sub">Use a sua conta do sistema</p><label for="l_em">E-mail</label><input id="l_em" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"><label for="l_pw">Senha</label><input id="l_pw" type="password" autocomplete="current-password"><button type="button" class="lnk" id="l_forgot">Esqueci minha senha</button><label class="chk"><input type="checkbox" id="l_show"> Mostrar senha</label><label class="chk"><input type="checkbox" id="l_keep"> Manter conectado</label><p class="err" id="l_err" role="alert"></p><div class="go"><button class="btn" id="l_go">Entrar</button></div><div class="or">ou</div><button class="btn sec wide" id="l_new">Criar conta</button><p class="ver">OPPOS · versão 13</p></div>');
   $("l_show").onchange=function(){$("l_pw").type=this.checked?"text":"password"};
   $("l_go").onclick=doLogin;$("l_pw").onkeydown=function(e){if(e.key==="Enter")doLogin()};
   $("l_new").onclick=signupScreen;$("l_em").focus();
@@ -465,7 +465,7 @@ function sheetHtml(o){
   h+='<div class="lb">Garantia</div>'+b(o.gar||"3 meses");
   var rec=obsRec(co);
   h+='<div class="lb">Observações do recebimento</div>'+b(rec)+'<div class="lb">Observações do serviço</div>'+b(o.laudo)+'<div class="lb">Informações do técnico</div>'+b(o.tec?"Técnico: "+o.tec:"");
-  return h+'<div class="sig"><div>Assinatura do cliente</div><div>'+esc(co.nome)+'</div></div></div>';
+  return h+'<div class="sig"><div>Assinatura do cliente</div><div>Data: ____ / ____ / ________</div></div></div>';
 }
 function vView(id){
   var o=find(id);if(!o)return go("list");
@@ -540,7 +540,7 @@ async function pdfOS(o){
   box("Observações do recebimento",obsRec(co));
   box("Observações do serviço",o.laudo);
   box("Informações do técnico",o.tec?"Técnico: "+o.tec:"");
-  need(30);y+=16;d.setDrawColor(20);d.line(m,y,m+80,y);d.line(W-m-80,y,W-m,y);fnt(0);d.text("Assinatura do cliente",m+40,y+5,{align:"center"});d.text(String(co.nome||""),W-m-40,y+5,{align:"center"});
+  need(30);y+=16;d.setDrawColor(20);d.line(m,y,m+80,y);d.line(W-m-80,y,W-m,y);fnt(0);d.text("Assinatura do cliente",m+40,y+5,{align:"center"});d.text("Data: ____ / ____ / ________",W-m-40,y+5,{align:"center"});
   d.save("OS-"+pad(o.num)+" "+o.cliente.replace(/[^\w ]/g,"").trim()+".pdf");toast("PDF pronto");
 }
 function waText(o){return "Olá, "+o.cliente+"!\nOrdem de serviço nº "+pad(o.num)+" - "+(o.modelo||o.tipo)+"\nSegue o PDF para saber a situação da sua ordem.\nQualquer dúvida é só chamar!"}
