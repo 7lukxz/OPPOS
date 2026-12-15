@@ -112,13 +112,13 @@ body:has(#side:hover) #hint,body:has(#side:focus-within) #hint,body:has(#side.op
 .bar{max-width:800px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:var(--mut);font-size:14px}
 .msg{max-width:480px;margin:60px auto;text-align:center;color:var(--mut)}
 @media print{.bar{display:none}}
-/* brutalista */
-:root:root:root{--bg:#dedcd5;--paper:#fff;--ink:#000;--mut:#3b3b38;--line:#000;--g:#0a8a3c;--gd:#000;color-scheme:light}
-body{font-family:Archivo,Arial,sans-serif;background-color:var(--bg);background-image:linear-gradient(#0000000f 1px,transparent 1px),linear-gradient(90deg,#0000000f 1px,transparent 1px);background-size:32px 32px}
+/* visual simples */
+:root:root:root{--bg:#f3f4f2;--paper:#fff;--ink:#1c2420;--mut:#66706a;--line:#dcdfdb;--g:#2c7a53;--gd:#1f5c3d;color-scheme:light}
+body{font-family:Archivo,system-ui,Arial,sans-serif;background-color:var(--bg);background-image:none}
 .bx{white-space:pre-line}
-.sheet{border:3px solid #000;border-radius:0;box-shadow:10px 10px 0 #000}
-button{background:var(--g);color:#000;border:3px solid #000;border-radius:0;font:900 15px Archivo,Arial,sans-serif;box-shadow:4px 4px 0 #000}
-button:hover{background:#ffe500}
+.sheet{border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 4px #0000001a}
+button{background:var(--g);color:#fff;border:1px solid var(--g);border-radius:8px;font:600 15px Archivo,system-ui,sans-serif;box-shadow:none}
+button:hover{background:var(--gd);border-color:var(--gd)}
 @media print{.sheet{box-shadow:none;border:0}body{background:#fff}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
